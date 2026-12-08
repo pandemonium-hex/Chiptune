@@ -14,11 +14,13 @@ jobs:
           java-version: '21'
       - run: |
           npm init -y
-          npm i @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init Flood com.flood.synth --web-dir=www
           mkdir -p www && cp index.html www/
           npx cap add android
-          npx capacitor-assets generate --android
+          find android/app/src/main/res -name "ic_launcher*.png" -exec cp assets/icon.png {} \;
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          sed -i '/dependencies {/a implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.8.22"))' android/app/build.gradle
           cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
